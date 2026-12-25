@@ -50,7 +50,7 @@ A wrong-language dub or an oversized file is swapped while it still downloads.
 ### See it before you trust it
 
 A dry run judges your past downloads and changes nothing.<br>
-Turn swapping on when you agree with it.
+Set it to Swap when you agree with it.
 
 <br>
 
@@ -81,13 +81,23 @@ The installer is signed by LUNARWERX LLC. Each release also lists its SHA-256 in
 ## Safe by default
 
 - **It only looks** until you allow changes, one app at a time.
-- **Watch mode first.** It logs what it would do and changes nothing. Read **Decisions**, then let it swap.
+- **Watch mode first.** It logs what it would do and changes nothing. Read **Decisions**, then set it to Swap on **Rules**.
 - **Limits** on searches an hour, AI questions a day, and swaps of the same title a day.
 - **The AI never sees a link or an indexer key.** Release names are treated as data.
 
 ## Questions
 
-**What does it cost?** It is free for personal use and for qualified non-profits. Business, commercial hosting and government use needs a [paid licence](LICENSE): [ask on Discord](https://lunarwerx.com/discord/promptarr). Your AI provider may charge you for its part.
+**What does it cost?** At home it is free, except for one thing: letting it swap bad downloads by itself. That is Plus, and the first 14 days are free, with no card.
+
+| | At home | Plus | Business |
+| --- | --- | --- | --- |
+| Ask, check health, clear stuck downloads | ✓ | ✓ | ✓ |
+| Rules, dry runs, and watching every grab | ✓ | ✓ | ✓ |
+| Swaps bad downloads by itself | 14 days | ✓ | ✓ |
+| Use for work and government | | | ✓ |
+| Price for one computer | $0 | $2 a month or $20 a year | $5 a month or $50 a year |
+
+Buy it inside the app: **Settings**, then **Plan**. Hosting it for other people is not included: [ask us](https://lunarwerx.com/discord/promptarr). Qualified non-profits are treated as home use; the [licence](LICENSE) says who that is. Your AI provider may charge you for its part.
 
 **Does it replace Sonarr and Radarr?** No. It runs beside them and uses their normal API.
 
@@ -99,4 +109,4 @@ The installer is signed by LUNARWERX LLC. Each release also lists its SHA-256 in
 
 **The ChatGPT sign-in ends on a `127.0.0.1` page that will not load.** That is expected when Promptarr runs on another computer. Copy the whole address from the browser and paste it into the box on the sign-in page.
 
-**Does it send anything home?** One small message each time it starts: the app's name, its version, and which kind of computer it runs on. No titles, keys, addresses or questions. [How to turn it off](SECURITY.md#what-leaves-your-network).
+**Does it send anything home?** One small message each time it starts: the app's name, its version, and which kind of computer it runs on. No titles, keys, addresses or questions. If you buy a plan, it also checks your licence once a day. [How to turn it off](SECURITY.md#what-leaves-your-network).

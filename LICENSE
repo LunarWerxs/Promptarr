@@ -8,6 +8,7 @@ This summary is provided for convenience only and is not a substitute for the Bi
 
 - **Proprietary software:** Promptarr, including its source code, executables, containers, documentation, and published artifacts, is proprietary software owned by LunarWerx LLC. It is not open-source software.
 - **Free tier (Personal & Qualified Non-Profit):** Promptarr is free for personal, home, non-commercial use and for qualified non-profit organizations (registered charities, schools/educational institutions, and non-profit public research organizations).
+- **Plus (optional home extra):** Letting Promptarr swap downloads by itself is an optional personal-use subscription (US$2 a month or US$20 a year per installation) with a 14-day trial. Everything else is part of the free tier.
 - **Commercial, business, and government use requires a license:** Businesses, freelancers doing paid work, for-profit organizations, and government offices are not eligible for the free tier and require a paid commercial license or written permission from LunarWerx LLC.
 - **No redistribution or reverse engineering:** You may not copy, redistribute, resell, sublicense, host as a commercial or third-party service, modify, or reverse engineer the Software except as expressly permitted below.
 - **Legacy MIT copies:** `arr-mcp` by bardesss and Promptarr up to and including version 1.51.0 (2026-11-06) were released under the MIT License (preserved in `LICENSES/MIT-legacy.txt` and `NOTICE`); those earlier copies keep their original MIT terms.
@@ -30,7 +31,8 @@ This summary is provided for convenience only and is not a substitute for the Bi
 Subject to strict compliance with this Agreement, Licensor grants You a limited, revocable, non-exclusive, non-transferable, non-sublicensable license to install and use the Software solely as follows:
 
 1. **Personal and Qualified Non-Profit Free Tier:** If You are an individual engaging in Personal Use or a Qualified Non-Profit Organization, You may install and use the Software at no charge strictly for non-commercial purposes.
-2. **Commercial, Business, and Government License Required:** Businesses, freelancers doing paid work, for-profit organizations, and government offices are not granted any license under the free tier. Any Commercial Use requires a separate paid commercial license or written authorization from LunarWerx LLC (see Section 11 for contact details).
+2. **Optional Plus Subscription:** Automatic swapping of downloads after its 14-day trial requires an active Plus subscription, or a Business subscription, for that installation. A Plus subscription does not permit Commercial Use.
+3. **Commercial, Business, and Government License Required:** Businesses, freelancers doing paid work, for-profit organizations, and government offices are not granted any license under the free tier. Any Commercial Use requires a separate paid commercial license or written authorization from LunarWerx LLC (see Section 11 for contact details). An active Business subscription (US$5 a month or US$50 a year per installation, bought inside the Software under Settings, Plan) is such a license for that installation for as long as it is paid. It does not lift the restrictions in Section 3, including the one on hosting the Software for third parties.
 
 ### 3. Restrictions
 
