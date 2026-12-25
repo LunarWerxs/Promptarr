@@ -1,0 +1,180 @@
+name: Release
+
+# Builds the Windows installer, signs it, and leaves it here as a draft release for the owner to look at.
+# Started by hand, from main, with the version to build. The build's own output is not shown.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, without the v'
+        required: true
+        type: string
+      dry_run:
+        description: 'true = build and sign only, make no release'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  # Mints the short-lived OIDC token that authenticates this run to Azure Artifact Signing. No client secret.
+  id-token: write
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: build · sign · draft release
+    runs-on: windows-latest
+    timeout-minutes: 60
+    environment: release
+    env:
+      VERSION: v${{ inputs.version }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Check the version and that nothing is released yet
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if ! printf '%s' "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::'$VERSION' is not a tag like v2.0.0"
+            exit 1
+          fi
+          echo "RELEASE_TAG=$VERSION" >> "$GITHUB_ENV"
+          echo "PLAIN_VERSION=${VERSION#v}" >> "$GITHUB_ENV"
+          if [ "$DRY_RUN" != true ] && gh release view "$VERSION" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::a release $VERSION already exists here; refusing to release it again"
+            exit 1
+          fi
+
+      - name: Check out this repo (CHANGELOG for the notes)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: store
+          persist-credentials: false
+
+      - name: Check out the source at the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ secrets.SOURCE_REPO }}
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          path: src
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Check the source version matches the tag
+        shell: bash
+        working-directory: src
+        run: |
+          set -eu
+          pkg=$(node -p "require('./package.json').version")
+          if [ "$pkg" != "$PLAIN_VERSION" ]; then
+            echo "::error::tag $RELEASE_TAG does not match package.json version $pkg"
+            exit 1
+          fi
+
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        working-directory: store
+        run: |
+          set -eu
+          # The section runs from its "## <version>" heading (an optional leading v or [ is allowed) to the next "## " heading.
+          awk -v v="$PLAIN_VERSION" '
+            /^## / {
+              if (inside) exit
+              h = substr($0, 4); sub(/^\[/, "", h); sub(/^v/, "", h)
+              n = h; sub(/[^0-9A-Za-z.-].*$/, "", n)
+              if (n == v) inside = 1
+              next
+            }
+            inside { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no '## $PLAIN_VERSION' section"
+            exit 1
+          fi
+
+      - name: Build the installer
+        shell: pwsh
+        working-directory: src
+        run: |
+          pwsh -NoProfile -File scripts/build-installer.ps1 -Version $env:PLAIN_VERSION -OutDir out *> "$env:RUNNER_TEMP/build.log"
+          if ($LASTEXITCODE -ne 0) { throw "the build failed with $LASTEXITCODE; run the same commit on the private builder to see why" }
+          $exe = "out/PromptarrSetup-$env:PLAIN_VERSION-x64.exe"
+          if (-not (Test-Path -LiteralPath $exe)) { throw "build-installer.ps1 did not produce $exe" }
+
+      # Signing happens BEFORE the digest is taken: an Authenticode signature changes the bytes.
+      - name: Azure login (OIDC, no stored secret)
+        uses: azure/login@7ddb5af1ef8758cf1353cf3b42f940aee27ba21c # v3.0.2
+        with:
+          client-id: 71d21f76-5d65-40b3-921b-b97390cafa85
+          tenant-id: fdd11984-71bb-4c74-aca1-1d777f195b0f
+          allow-no-subscriptions: true
+
+      - name: Sign the installer (Azure Artifact Signing)
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: https://eus.codesigning.azure.net/
+          signing-account-name: lunawerxsigning
+          certificate-profile-name: lunawerx-public-trust
+          files: ${{ github.workspace }}\src\out\PromptarrSetup-${{ env.PLAIN_VERSION }}-x64.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          exclude-azure-cli-credential: false
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
+          exclude-interactive-browser-credential: true
+
+      - name: Prove the signature is real
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature -LiteralPath "src/out/PromptarrSetup-$env:PLAIN_VERSION-x64.exe"
+          if ($sig.Status -ne 'Valid') { throw "signature status is $($sig.Status), expected Valid" }
+          $subject = $sig.SignerCertificate.Subject
+          if ($subject -notmatch 'LUNARWERX LLC') { throw "signed by an unexpected certificate: $subject" }
+          # Certificates live three days; only the RFC3161 countersignature keeps the signature valid after that.
+          if ($null -eq $sig.TimeStamperCertificate) {
+            throw 'signature has no RFC3161 countersignature; it stops validating in 3 days'
+          }
+          Write-Host "signed by $subject"
+          Write-Host "timestamped by $($sig.TimeStamperCertificate.Subject)"
+
+      - name: Stage release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path out -Force | Out-Null
+          # The stable name is what releases/latest/download/PromptarrSetup.exe serves.
+          Copy-Item -LiteralPath "src/out/PromptarrSetup-$env:PLAIN_VERSION-x64.exe" -Destination out/PromptarrSetup.exe -Force
+          $hash = (Get-FileHash -LiteralPath out/PromptarrSetup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          # LF line ending, so `sha256sum -c` on Linux and macOS reads the name correctly.
+          Set-Content -LiteralPath out/SHA256SUMS.txt -Value "$hash  PromptarrSetup.exe`n" -NoNewline -Encoding ascii
+          Write-Host "[release-asset] PromptarrSetup.exe sha256:$hash"
+
+      - name: Create the draft release
+        if: env.DRY_RUN != 'true'
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: Promptarr ${{ env.RELEASE_TAG }}
+          draft: true
+          body_path: ${{ runner.temp }}/notes.md
+          files: |
+            out/PromptarrSetup.exe
+            out/SHA256SUMS.txt
+          fail_on_unmatched_files: true
