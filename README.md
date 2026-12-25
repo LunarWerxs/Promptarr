@@ -74,7 +74,7 @@ The installer is signed by LUNARWERX LLC. Each release also lists its SHA-256 in
 
 1. **Claim it.** Promptarr opens at `http://localhost:6060`. Choose a username and a password. From another computer it also asks for the **setup code**, which is in `C:\ProgramData\Promptarr\setup-code.txt`.
 2. **Find your apps.** Open **Services** and press **Find my apps**. Tick what it found.
-3. **Pick an AI.** Open **Settings**, then **AI model**. Sign in with your ChatGPT plan and skip the key, or use a key for Gemini, OpenAI or Anthropic, or a local Ollama.
+3. **Pick an AI.** Open **Settings**, then **AI model**. Use a key for Gemini, OpenAI or Anthropic, or a local Ollama. Or skip the key and sign in with your ChatGPT plan, which is part of Plus.
 4. **Ask.** Type a question on **Home**.
 5. **Write your rules** on **Rules**, such as "Every episode must have English audio." Promptarr shows the checklist it made from them.
 
@@ -87,13 +87,15 @@ The installer is signed by LUNARWERX LLC. Each release also lists its SHA-256 in
 
 ## Questions
 
-**What does it cost?** At home it is free, except for one thing: letting it swap bad downloads by itself. That is Plus, and the first 14 days are free, with no card.
+**What does it cost?** At home it is free with your own API key or a local AI, swapping included. Signing in with your ChatGPT account instead is Plus, and the first 14 days are free, with no card.
 
 | | At home | Plus | Business |
 | --- | --- | --- | --- |
 | Ask, check health, clear stuck downloads | ✓ | ✓ | ✓ |
 | Rules, dry runs, and watching every grab | ✓ | ✓ | ✓ |
-| Swaps bad downloads by itself | 14 days | ✓ | ✓ |
+| Swaps bad downloads by itself | ✓ | ✓ | ✓ |
+| Your own API key, or a local AI | ✓ | ✓ | ✓ |
+| Sign in with ChatGPT, no key needed | 14 days | ✓ | ✓ |
 | Use for work and government | | | ✓ |
 | Price for one computer | $0 | $2 a month or $20 a year | $5 a month or $50 a year |
 

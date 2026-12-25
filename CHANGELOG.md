@@ -2,6 +2,13 @@
 
 What changed in each version of Promptarr, newest first.
 
+## [2.4.0] - 2026-12-25
+
+- **Swapping is free.** Promptarr swaps bad downloads by itself at home without a plan, for as long as you like.
+- **Plus is now the ChatGPT sign-in.** Using your ChatGPT account instead of an API key is $2 a month or $20 a year, after 14 free days with no card. Your own API key and a local AI stay free.
+- **Already signed in with ChatGPT?** It keeps working. Your 14 free days start with this version, unless they had already started.
+- **Already have Plus or Business?** It covers the ChatGPT sign-in.
+
 ## [2.3.0] - 2026-12-25
 
 - **Safer swaps.** A swap that was cut short is finished on the next pass, and an AI that does not answer is asked again. Turning Swap off, or taking its permission away, stops a change that is still being decided.
