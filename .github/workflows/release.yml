@@ -1,6 +1,6 @@
 name: Release
 
-# Builds the Windows installer, signs it, and leaves it here as a draft release for the owner to look at.
+# Builds and signs the Windows installer, installs it on the runner to check it, and leaves it here as a draft release for the owner to look at.
 # Started by hand, from main, with the version to build. The build's own output is not shown.
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       dry_run:
-        description: 'true = build and sign only, make no release'
+        description: 'true = build, sign and check only, make no release'
         required: true
         type: boolean
         default: true
@@ -26,8 +26,9 @@ concurrency:
 
 jobs:
   release:
-    name: build · sign · draft release
-    runs-on: windows-latest
+    name: build · sign · install · draft release
+    # The same Windows the installer is checked on before a tag is made.
+    runs-on: windows-2025
     timeout-minutes: 60
     environment: release
     env:
@@ -46,9 +47,16 @@ jobs:
           fi
           echo "RELEASE_TAG=$VERSION" >> "$GITHUB_ENV"
           echo "PLAIN_VERSION=${VERSION#v}" >> "$GITHUB_ENV"
-          if [ "$DRY_RUN" != true ] && gh release view "$VERSION" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "::error::a release $VERSION already exists here; refusing to release it again"
-            exit 1
+          if [ "$DRY_RUN" != true ]; then
+            if said=$(gh release view "$VERSION" -R "$GITHUB_REPOSITORY" 2>&1); then
+              echo "::error::a release or draft $VERSION already exists here; refusing to release it again"
+              exit 1
+            fi
+            # Only "there is none" means go on. Any other failure means nobody knows.
+            if [ "$said" != "release not found" ]; then
+              echo "::error::could not tell whether $VERSION is already released: $said"
+              exit 1
+            fi
           fi
 
       - name: Check out this repo (CHANGELOG for the notes)
@@ -57,29 +65,31 @@ jobs:
           path: store
           persist-credentials: false
 
-      - name: Check out the source at the release tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ secrets.SOURCE_REPO }}
-          ref: refs/tags/${{ env.RELEASE_TAG }}
-          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
-          path: src
-          persist-credentials: false
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-
-      - name: Check the source version matches the tag
+      # Quiet git, not the checkout action: that one prints the private commit's subject in this public log. The key stays
+      # in the ssh agent's memory, and GitHub's own host key is pinned (https://api.github.com/meta).
+      - name: Fetch the source at the release tag
         shell: bash
-        working-directory: src
+        env:
+          SOURCE_REPO: ${{ secrets.SOURCE_REPO }}
+          SOURCE_DEPLOY_KEY: ${{ secrets.SOURCE_DEPLOY_KEY }}
         run: |
           set -eu
-          pkg=$(node -p "require('./package.json').version")
-          if [ "$pkg" != "$PLAIN_VERSION" ]; then
-            echo "::error::tag $RELEASE_TAG does not match package.json version $pkg"
-            exit 1
-          fi
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$RUNNER_TEMP/known_hosts"
+          known="$(cygpath -m "$RUNNER_TEMP")/known_hosts"
+          eval "$(ssh-agent -s)" > /dev/null
+          trap 'ssh-agent -k > /dev/null' EXIT
+          printf '%s\n' "$SOURCE_DEPLOY_KEY" | tr -d '\r' | ssh-add -q -
+          export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=$known -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          git init -q src
+          git -C src -c advice.detachedHead=false fetch -q --depth 1 "git@github.com:$SOURCE_REPO.git" "refs/tags/$RELEASE_TAG"
+          git -C src -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
+
+      - name: Check the source version matches the tag
+        shell: pwsh
+        working-directory: src
+        run: |
+          $pkg = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          if ($pkg -ne $env:PLAIN_VERSION) { throw "tag $env:RELEASE_TAG does not match package.json version $pkg" }
 
       - name: Release notes from CHANGELOG.md
         shell: bash
@@ -102,16 +112,6 @@ jobs:
             exit 1
           fi
 
-      - name: Build the installer
-        shell: pwsh
-        working-directory: src
-        run: |
-          pwsh -NoProfile -File scripts/build-installer.ps1 -Version $env:PLAIN_VERSION -OutDir out *> "$env:RUNNER_TEMP/build.log"
-          if ($LASTEXITCODE -ne 0) { throw "the build failed with $LASTEXITCODE; run the same commit on the private builder to see why" }
-          $exe = "out/PromptarrSetup-$env:PLAIN_VERSION-x64.exe"
-          if (-not (Test-Path -LiteralPath $exe)) { throw "build-installer.ps1 did not produce $exe" }
-
-      # Signing happens BEFORE the digest is taken: an Authenticode signature changes the bytes.
       - name: Azure login (OIDC, no stored secret)
         uses: azure/login@7ddb5af1ef8758cf1353cf3b42f940aee27ba21c # v3.0.2
         with:
@@ -119,26 +119,35 @@ jobs:
           tenant-id: fdd11984-71bb-4c74-aca1-1d777f195b0f
           allow-no-subscriptions: true
 
-      - name: Sign the installer (Azure Artifact Signing)
-        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
-        with:
-          endpoint: https://eus.codesigning.azure.net/
-          signing-account-name: lunawerxsigning
-          certificate-profile-name: lunawerx-public-trust
-          files: ${{ github.workspace }}\src\out\PromptarrSetup-${{ env.PLAIN_VERSION }}-x64.exe
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          exclude-azure-cli-credential: false
-          exclude-environment-credential: true
-          exclude-workload-identity-credential: true
-          exclude-managed-identity-credential: true
-          exclude-shared-token-cache-credential: true
-          exclude-visual-studio-credential: true
-          exclude-visual-studio-code-credential: true
-          exclude-azure-powershell-credential: true
-          exclude-azure-developer-cli-credential: true
-          exclude-interactive-browser-credential: true
+      - name: Get the signing client
+        shell: pwsh
+        run: |
+          # The sign-in above can only be traded for a signing token for a few minutes: do it now, the build uses it later.
+          az account get-access-token --scope https://codesigning.azure.net/.default --output none
+          if ($LASTEXITCODE -ne 0) { throw 'no signing token from Azure' }
+          $zip = "$env:RUNNER_TEMP/signing-client.zip"
+          Invoke-WebRequest -Uri https://api.nuget.org/v3-flatcontainer/microsoft.artifactsigning.client/1.0.128/microsoft.artifactsigning.client.1.0.128.nupkg -OutFile $zip -MaximumRetryCount 4 -RetryIntervalSec 10
+          $sha = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+          if ($sha -ne '74bd7d27e6ce1051409c38d9b46bc8df0400ecd643d51ffbf2ac00869061e40b') { throw "the signing client has an unexpected SHA-256: $sha" }
+          Expand-Archive -LiteralPath $zip -DestinationPath "$env:RUNNER_TEMP/signing-client"
+          $dlib = "$env:RUNNER_TEMP\signing-client\bin\x64\Azure.CodeSigning.Dlib.dll"
+          if (-not (Test-Path -LiteralPath $dlib)) { throw 'the signing client has no x64 dlib' }
+          "PROMPTARR_SIGN_DLIB=$dlib" >> $env:GITHUB_ENV
+
+      # The script signs the server, the service wrapper and the tray before they are packed, then the setup itself.
+      - name: Build and sign the installer
+        shell: pwsh
+        working-directory: src
+        run: |
+          $log = "$env:RUNNER_TEMP/build.log"
+          # The package carries the terms published in this repo.
+          Copy-Item -LiteralPath ../store/LICENSE -Destination LICENSE -Force
+          $env:ISCC_PATH = & pwsh -NoProfile -File .public-builder/install-inno.ps1 2>> $log | Select-Object -Last 1
+          if (-not $env:ISCC_PATH) { throw 'Inno Setup could not be installed' }
+          pwsh -NoProfile -File scripts/build-installer.ps1 -Version $env:PLAIN_VERSION -OutDir out *>> $log
+          if ($LASTEXITCODE -ne 0) { throw "the build failed with $LASTEXITCODE; run the same commit on the private builder to see why" }
+          $exe = "out/PromptarrSetup-$env:PLAIN_VERSION-x64.exe"
+          if (-not (Test-Path -LiteralPath $exe)) { throw "build-installer.ps1 did not produce $exe" }
 
       - name: Prove the signature is real
         shell: pwsh
@@ -165,6 +174,18 @@ jobs:
           Set-Content -LiteralPath out/SHA256SUMS.txt -Value "$hash  PromptarrSetup.exe`n" -NoNewline -Encoding ascii
           Write-Host "[release-asset] PromptarrSetup.exe sha256:$hash"
 
+      # The exact file that is published, installed as a user would: its programs are signed, the service runs and answers.
+      - name: Install it and check it
+        shell: pwsh
+        run: |
+          $log = "$env:RUNNER_TEMP/install.log"
+          pwsh -NoProfile -File src/.public-builder/release-check.ps1 -Setup "$PWD\out\PromptarrSetup.exe" -Version $env:PLAIN_VERSION -Log $log -Signed *> "$env:RUNNER_TEMP/install-check.log"
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | Where-Object { $_ -like 'FAIL*' -or $_ -like 'setup exit*' } }
+            throw "the installed Promptarr failed its check ($code)"
+          }
+
       - name: Create the draft release
         if: env.DRY_RUN != 'true'
         uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3
@@ -178,3 +199,4 @@ jobs:
             out/PromptarrSetup.exe
             out/SHA256SUMS.txt
           fail_on_unmatched_files: true
+          overwrite_files: false

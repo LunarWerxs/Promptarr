@@ -17,7 +17,7 @@ A clear, short description of what went wrong.
 - Windows version:
 - AI provider: Gemini / OpenAI / Anthropic / Ollama / ChatGPT plan
 - Which services you added: Sonarr / Radarr / Prowlarr / others
-- Mode: Watch / Act
+- Mode: Off / Watch / Swap
 - Anything else you changed from the defaults:
 
 ### Steps to reproduce
@@ -42,5 +42,5 @@ paste log excerpt here
 
 ### Versions
 
-- Promptarr version: 
+- Promptarr version (in the menu at the top named "Look and sign out"): 
 - Your Sonarr and Radarr versions:

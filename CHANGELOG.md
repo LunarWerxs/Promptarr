@@ -2,6 +2,16 @@
 
 What changed in each version of Promptarr, newest first.
 
+## [2.3.0] - 2026-12-25
+
+- **Safer swaps.** A swap that was cut short is finished on the next pass, and an AI that does not answer is asked again. Turning Swap off, or taking its permission away, stops a change that is still being decided.
+- **Better matching.** Double episodes, anime named by a running number, and quality profiles of shows you follow are now read correctly.
+- **Nothing lost by accident.** Leaving a page with unsaved changes asks first, and your chat is still there when you come back to Home.
+- **A privacy switch.** Settings, then Access, can turn off the short message Promptarr sends each time it starts.
+- **A more honest installer.** It says so when another program has the port or Promptarr does not answer, and an upgrade keeps service settings you added by hand.
+- **Fewer rights.** FlareSolverr no longer runs with full system rights. If Promptarr installed it for you, this upgrade moves it over.
+- **Harder to lock out.** Other websites can no longer use up your sign-in tries.
+
 ## [2.2.0] - 2026-12-25
 
 - **Promptarr Plus.** Letting Promptarr swap bad downloads by itself is now Plus: $2 a month or $20 a year for one computer. The first 14 days are free, with no card. They start the first time you set it to Swap.

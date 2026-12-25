@@ -37,7 +37,7 @@ You should receive an acknowledgment as soon as reasonably possible. Once a fix 
 ## What leaves your network
 
 - If you buy a plan or open its payment page, Promptarr asks Connections, which sells the licences, once a day whether it is still good. It sends a one-way code that stands for this computer, and your key once, when you type it in. Without a plan it asks nothing.
-- Each time it starts, Promptarr sends one message to LunarWerx: the app's name, its version, the operating system and the processor type. It holds no titles, keys, addresses, file paths or questions. To turn it off, set the environment variable `PROMPTARR_NO_PING` (or `DO_NOT_TRACK`) to `1` for the whole computer, then restart the Promptarr service.
+- Each time it starts, Promptarr sends one message to LunarWerx: the app's name, its version, the operating system and the processor type. It holds no titles, keys, addresses, file paths or questions. To turn it off, open **Settings**, then **Access**, and use the switch under **Privacy**. Or set the environment variable `PROMPTARR_NO_PING` (or `DO_NOT_TRACK`) to `1` for the whole computer, then restart the Promptarr service.
 - Your AI provider receives the narrow questions Promptarr asks it. It never receives a link or an indexer key.
 - Anything an indexer returns is treated as data, not as instructions.
 - If you sign in with your ChatGPT plan, the sign-in goes to ChatGPT. Read the provider's own terms for how it handles your data.
