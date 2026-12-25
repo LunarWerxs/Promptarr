@@ -1,0 +1,80 @@
+# Promptarr Software License Agreement (Proprietary — All Rights Reserved)
+
+**Required Notice:** Copyright © 2026 LunarWerx LLC. All Rights Reserved.
+
+## Plain-English Summary
+
+This summary is provided for convenience only and is not a substitute for the Binding Terms below. In the event of any conflict, the Binding Terms govern.
+
+- **Proprietary software:** Promptarr, including its source code, executables, containers, documentation, and published artifacts, is proprietary software owned by LunarWerx LLC. It is not open-source software.
+- **Free tier (Personal & Qualified Non-Profit):** Promptarr is free for personal, home, non-commercial use and for qualified non-profit organizations (registered charities, schools/educational institutions, and non-profit public research organizations).
+- **Commercial, business, and government use requires a license:** Businesses, freelancers doing paid work, for-profit organizations, and government offices are not eligible for the free tier and require a paid commercial license or written permission from LunarWerx LLC.
+- **No redistribution or reverse engineering:** You may not copy, redistribute, resell, sublicense, host as a commercial or third-party service, modify, or reverse engineer the Software except as expressly permitted below.
+- **Legacy MIT copies:** `arr-mcp` by bardesss and Promptarr up to and including version 1.51.0 (2026-11-06) were released under the MIT License (preserved in `LICENSES/MIT-legacy.txt` and `NOTICE`); those earlier copies keep their original MIT terms.
+
+---
+
+## Binding Terms
+
+### 1. Definitions
+
+- **"Licensor"** means **LunarWerx LLC**, its successors, and assigns.
+- **"Software"** means **Promptarr**, including all source code, binaries, container images, configurations, documentation, assets, and updates provided by Licensor after version 1.51.0 (2026-11-06).
+- **"You"** or **"Licensee"** means the individual or legal entity installing, accessing, or using the Software.
+- **"Personal Use"** means private, non-commercial use by an individual or household on personal hardware or personal media libraries, without generating revenue or supporting any business or paid activity.
+- **"Qualified Non-Profit Organization"** means a registered charitable organization, accredited school or educational institution, or non-profit public research organization, acting solely within its non-profit mission and not for commercial gain.
+- **"Commercial Use"** means any use by or on behalf of a business, sole proprietorship, freelancer or contractor performing paid work, for-profit organization, or government office or agency, as well as any use involving sale, resale, paid hosting, bundling into a commercial product or service, or revenue generation.
+
+### 2. Grant of License
+
+Subject to strict compliance with this Agreement, Licensor grants You a limited, revocable, non-exclusive, non-transferable, non-sublicensable license to install and use the Software solely as follows:
+
+1. **Personal and Qualified Non-Profit Free Tier:** If You are an individual engaging in Personal Use or a Qualified Non-Profit Organization, You may install and use the Software at no charge strictly for non-commercial purposes.
+2. **Commercial, Business, and Government License Required:** Businesses, freelancers doing paid work, for-profit organizations, and government offices are not granted any license under the free tier. Any Commercial Use requires a separate paid commercial license or written authorization from LunarWerx LLC (see Section 11 for contact details).
+
+### 3. Restrictions
+
+Except as expressly permitted in Section 2 or required by mandatory applicable law that cannot be waived by contract, You shall not:
+
+- copy, reproduce, publish, distribute, sell, resell, rent, lease, lend, sublicense, or transfer the Software or any portion of it;
+- operate, host, or make the Software available as a Software-as-a-Service (SaaS), managed service, seedbox add-on, or multi-tenant service for third parties;
+- modify, adapt, translate, or create derivative works based on the Software;
+- reverse engineer, decompile, disassemble, or otherwise attempt to derive the source code or underlying algorithms of any compiled or packaged form of the Software;
+- bypass, disable, or interfere with any access control, authentication, or license enforcement mechanism; or
+- remove, alter, or obscure any copyright, trademark, or proprietary notice (including the Required Notice above and the notices in `NOTICE`).
+
+### 4. Updates and Version Retirement
+
+Licensor may update, modify, deprecate, or discontinue any feature or version of the Software at any time without obligation. Any updates or new releases provided by Licensor are governed by this Agreement unless accompanied by separate written terms.
+
+### 5. Ownership
+
+The Software is licensed, not sold. LunarWerx LLC retains all right, title, and interest in and to the Software, including all copyrights, patents, trade secrets, trademarks, and other intellectual property rights. All rights not expressly granted to You in this Agreement are reserved by LunarWerx LLC.
+
+### 6. Third-Party Components and Earlier Releases
+
+- **Third-Party Components:** Promptarr incorporates or builds upon third-party components listed in `NOTICE`, including MIT-licensed portions from `arr-mcp` (Copyright © 2026 bardesss) and `mcp-arr` (Copyright © 2025 Jim Christian). Those components remain subject to their respective MIT licenses reproduced in `NOTICE`.
+- **Earlier MIT Versions:** `arr-mcp` and Promptarr up to and including version 1.51.0 (2026-11-06) were distributed under the MIT License (see `LICENSES/MIT-legacy.txt`). This Agreement does not revoke permissions previously granted for those specific earlier copies.
+
+### 7. Termination
+
+This Agreement and the licenses granted hereunder terminate automatically and immediately if You breach any term of this Agreement. Upon termination, You must immediately cease all use of the Software and destroy all copies in Your possession or control. Sections 1, 3, 5, 6, 7, 8, 9, 10, and 11 survive termination.
+
+### 8. Disclaimer of Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE," WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, LUNARWERX LLC DISCLAIMS ALL WARRANTIES, EXPRESS, IMPLIED, OR STATUTORY, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, ACCURACY, AND NON-INFRINGEMENT.
+
+### 9. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL LUNARWERX LLC BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR ANY LOSS OF DATA, PROFITS, REVENUE, OR GOODWILL, ARISING OUT OF OR RELATED TO THIS AGREEMENT OR THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. TO THE EXTENT ANY LIABILITY CANNOT BE EXCLUDED, LICENSOR'S AGGREGATE LIABILITY UNDER THIS AGREEMENT SHALL NOT EXCEED THE GREATER OF THE AMOUNT YOU PAID TO LICENSOR FOR THE SOFTWARE IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM OR FIFTY U.S. DOLLARS ($50.00).
+
+### 10. Governing Law
+
+This Agreement is governed by and construed in accordance with the laws of the State of Missouri, United States of America, without regard to its conflict-of-law principles. Any dispute arising out of or relating to this Agreement shall be subject to the exclusive jurisdiction of the state and federal courts located in Missouri, USA.
+
+### 11. Contact and Commercial Licensing
+
+- **Licensor:** LunarWerx LLC
+- **Website:** <https://lunarwerx.com>
+- **Discord / Commercial Inquiries:** <https://lunarwerx.com/discord/promptarr>
+- **Repository:** <https://github.com/LunarWerxs/Promptarr>

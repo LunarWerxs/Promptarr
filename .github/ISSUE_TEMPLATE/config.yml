@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Ask on Discord
+    url: https://lunarwerx.com/discord/promptarr
+    about: Questions and help from the LunarWerx community, with the people who build Promptarr in the room.
+  - name: Security problem
+    url: https://github.com/LunarWerxs/Promptarr/security/advisories/new
+    about: Report it privately through GitHub's Report a vulnerability form, never in a public issue. SECURITY.md says what to include.
