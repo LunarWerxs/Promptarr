@@ -2,6 +2,12 @@
 
 What changed in each version of Promptarr, newest first.
 
+## [2.4.1] - 2026-12-26
+
+- **Quieter Windows notifications.** Promptarr no longer re-notifies every time a repeating SABnzbd warning's count goes up, and skips finished-download and swap info pop-ups by default so it does not double-notify beside your downloader.
+- **No more stacked cards.** Notifications now appear under **Promptarr**, replace their own card per category instead of piling up in Action Center, and clear themselves once fixed. Stuck downloads wait 30 seconds before notifying, and warnings share a 15-minute cooldown per category.
+- **Pick your noise level.** Right-click the tray icon and open **Notifications** to choose Problems only, Errors only, Everything, or Off.
+
 ## [2.4.0] - 2026-12-25
 
 - **Swapping is free.** Promptarr swaps bad downloads by itself at home without a plan, for as long as you like.
