@@ -2,6 +2,12 @@
 
 What changed in each version of Promptarr, newest first.
 
+## [2.4.2] - 2027-01-01
+
+- **Buying and licence keys work again.**
+- **Safer parts.** Several parts Promptarr is built from had known security holes and are updated.
+- **Links at the foot of the page** to Promptarr on GitHub, the privacy page, the terms and our Discord.
+
 ## [2.4.1] - 2026-12-26
 
 - **Quieter Windows notifications.** Promptarr no longer re-notifies every time a repeating SABnzbd warning's count goes up, and skips finished-download and swap info pop-ups by default so it does not double-notify beside your downloader.
